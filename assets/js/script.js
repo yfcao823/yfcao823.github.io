@@ -117,6 +117,28 @@ for (let i = 0; i < filterBtn.length; i++) {
 
 
 
+// Publication categories can overlap. Keep each section visible only when it has a match.
+const publicationFilters = document.querySelector(".publication-filters");
+const publicationGroups = document.querySelectorAll("[data-publication-group]");
+
+publicationFilters.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-publication-filter]");
+  if (!button) return;
+  const category = button.dataset.publicationFilter;
+
+  for (const option of publicationFilters.querySelectorAll("button")) {
+    option.setAttribute("aria-pressed", String(option === button));
+  }
+  for (const group of publicationGroups) {
+    const papers = group.querySelectorAll("[data-publication-categories]");
+    for (const paper of papers) {
+      const categories = paper.dataset.publicationCategories.split(" ");
+      paper.hidden = category !== "all" && !categories.includes(category);
+    }
+    group.hidden = ![...papers].some(paper => !paper.hidden);
+  }
+});
+
 // contact form variables
 const form = document.querySelector("[data-form]");
 const formInputs = document.querySelectorAll("[data-form-input]");
